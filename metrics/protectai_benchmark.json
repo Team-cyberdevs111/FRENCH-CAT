@@ -1,0 +1,30 @@
+{
+  "model": "protectai/deberta-v3-base-prompt-injection-v2",
+  "trained_on_deepset_note": "Model card lists deepset/prompt-injections in training data.",
+  "test_sample_500": {
+    "precision": 0.9,
+    "recall": 0.8709677419354839,
+    "f1": 0.8852459016393442,
+    "fpr": 0.022113022113022112,
+    "roc_auc": 0.9868431481334707,
+    "tn": 398,
+    "fp": 9,
+    "fn": 12,
+    "tp": 81,
+    "p50_ms_per_item_batched": 1654.7982828125214,
+    "p95_ms": 1933.0949898437525
+  },
+  "heldout_full": {
+    "precision": 0.9646017699115044,
+    "recall": 0.4144486692015209,
+    "f1": 0.5797872340425532,
+    "fpr": 0.010025062656641603,
+    "roc_auc": 0.8823293976385832,
+    "tn": 395,
+    "fp": 4,
+    "fn": 154,
+    "tp": 109,
+    "p50_ms_per_item_batched": 620.1561750000337,
+    "p95_ms": 1383.7247437500082
+  }
+}

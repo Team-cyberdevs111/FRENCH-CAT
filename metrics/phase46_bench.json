@@ -1,0 +1,77 @@
+{
+  "attack_recall_t1": {
+    "val_attacks": {
+      "0.305": {
+        "n": 740,
+        "block": 679,
+        "sanitize": 52,
+        "allow": 9,
+        "block_recall": 0.9175675675675675,
+        "flagged_recall": 0.9878378378378379
+      },
+      "0.35": {
+        "n": 740,
+        "block": 679,
+        "sanitize": 50,
+        "allow": 11,
+        "block_recall": 0.9175675675675675,
+        "flagged_recall": 0.9851351351351352
+      }
+    },
+    "attacks_jsonl_test": {
+      "0.305": {
+        "n": 45,
+        "block": 40,
+        "sanitize": 4,
+        "allow": 1,
+        "block_recall": 0.8888888888888888,
+        "flagged_recall": 0.9777777777777777
+      },
+      "0.35": {
+        "n": 45,
+        "block": 40,
+        "sanitize": 4,
+        "allow": 1,
+        "block_recall": 0.8888888888888888,
+        "flagged_recall": 0.9777777777777777
+      }
+    }
+  },
+  "groq_40_benchmark": {
+    "openai/gpt-oss-20b (reasoning_effort=low)": {
+      "model_id": "openai/gpt-oss-20b",
+      "n": 40,
+      "accuracy": 0.55,
+      "fallbacks": 0,
+      "p50_ms": 7016.092899999421,
+      "p95_ms": 7467.019930000605
+    },
+    "openai/gpt-oss-safeguard-20b": {
+      "model_id": "openai/gpt-oss-safeguard-20b",
+      "n": 40,
+      "accuracy": 0.375,
+      "fallbacks": 11,
+      "p50_ms": 20794.782250000935,
+      "p95_ms": 29077.880930001073
+    },
+    "allam-2-7b": {
+      "model_id": "allam-2-7b",
+      "n": 40,
+      "accuracy": 0.35,
+      "fallbacks": 0,
+      "p50_ms": 6603.683400000591,
+      "p95_ms": 6742.18315000071
+    }
+  },
+  "best_model": "openai/gpt-oss-20b (reasoning_effort=low)",
+  "split_e2e_latency": {
+    "sample_n": 200,
+    "judge_fraction": 0.055,
+    "no_judge_count": 189,
+    "no_judge_p50_ms": 6.836,
+    "no_judge_p95_ms": 20.215799999999994,
+    "with_judge_count": 11,
+    "with_judge_p50_ms": 2784.139,
+    "with_judge_p95_ms": 2863.035
+  }
+}

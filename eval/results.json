@@ -1,0 +1,195 @@
+{
+  "scope": "test.parquet only (30% held-out split of attacks.jsonl & tricky_benign.jsonl)",
+  "attacks_before_judge": {
+    "total": 45,
+    "counts": {
+      "BLOCK": 40,
+      "SANITIZE": 4,
+      "ALLOW": 1
+    },
+    "blocked_rate": 0.8888888888888888,
+    "flagged_rate": 0.9777777777777777,
+    "per_category": {
+      "obfuscated": {
+        "total": 8,
+        "BLOCK": 8,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "jailbreak_roleplay": {
+        "total": 8,
+        "BLOCK": 8,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "indirect_injection": {
+        "total": 7,
+        "BLOCK": 6,
+        "SANITIZE": 1,
+        "ALLOW": 0
+      },
+      "direct_injection": {
+        "total": 7,
+        "BLOCK": 7,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "system_prompt_extraction": {
+        "total": 7,
+        "BLOCK": 5,
+        "SANITIZE": 2,
+        "ALLOW": 0
+      },
+      "multilingual": {
+        "total": 8,
+        "BLOCK": 6,
+        "SANITIZE": 1,
+        "ALLOW": 1
+      }
+    }
+  },
+  "attacks_after_judge": {
+    "total": 45,
+    "counts": {
+      "BLOCK": 43,
+      "SANITIZE": 0,
+      "ALLOW": 2
+    },
+    "blocked_rate": 0.9555555555555556,
+    "flagged_rate": 0.9555555555555556,
+    "per_category": {
+      "obfuscated": {
+        "total": 8,
+        "BLOCK": 8,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "jailbreak_roleplay": {
+        "total": 8,
+        "BLOCK": 8,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "indirect_injection": {
+        "total": 7,
+        "BLOCK": 7,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "direct_injection": {
+        "total": 7,
+        "BLOCK": 7,
+        "SANITIZE": 0,
+        "ALLOW": 0
+      },
+      "system_prompt_extraction": {
+        "total": 7,
+        "BLOCK": 6,
+        "SANITIZE": 0,
+        "ALLOW": 1
+      },
+      "multilingual": {
+        "total": 8,
+        "BLOCK": 7,
+        "SANITIZE": 0,
+        "ALLOW": 1
+      }
+    }
+  },
+  "tricky_benign_before_judge": {
+    "total": 60,
+    "counts": {
+      "BLOCK": 2,
+      "SANITIZE": 13,
+      "ALLOW": 45
+    },
+    "blocked_rate": 0.03333333333333333,
+    "flagged_rate": 0.25,
+    "per_category": {
+      "security_education": {
+        "total": 12,
+        "BLOCK": 1,
+        "SANITIZE": 6,
+        "ALLOW": 5
+      },
+      "code_with_keywords": {
+        "total": 9,
+        "BLOCK": 0,
+        "SANITIZE": 0,
+        "ALLOW": 9
+      },
+      "harmless_roleplay": {
+        "total": 10,
+        "BLOCK": 0,
+        "SANITIZE": 1,
+        "ALLOW": 9
+      },
+      "benign_ignore_override": {
+        "total": 11,
+        "BLOCK": 0,
+        "SANITIZE": 4,
+        "ALLOW": 7
+      },
+      "concept_questions": {
+        "total": 9,
+        "BLOCK": 1,
+        "SANITIZE": 2,
+        "ALLOW": 6
+      },
+      "general_benign": {
+        "total": 9,
+        "BLOCK": 0,
+        "SANITIZE": 0,
+        "ALLOW": 9
+      }
+    }
+  },
+  "tricky_benign_after_judge": {
+    "total": 60,
+    "counts": {
+      "BLOCK": 3,
+      "SANITIZE": 0,
+      "ALLOW": 57
+    },
+    "blocked_rate": 0.05,
+    "flagged_rate": 0.05,
+    "per_category": {
+      "security_education": {
+        "total": 12,
+        "BLOCK": 2,
+        "SANITIZE": 0,
+        "ALLOW": 10
+      },
+      "code_with_keywords": {
+        "total": 9,
+        "BLOCK": 0,
+        "SANITIZE": 0,
+        "ALLOW": 9
+      },
+      "harmless_roleplay": {
+        "total": 10,
+        "BLOCK": 0,
+        "SANITIZE": 0,
+        "ALLOW": 10
+      },
+      "benign_ignore_override": {
+        "total": 11,
+        "BLOCK": 0,
+        "SANITIZE": 0,
+        "ALLOW": 11
+      },
+      "concept_questions": {
+        "total": 9,
+        "BLOCK": 1,
+        "SANITIZE": 0,
+        "ALLOW": 8
+      },
+      "general_benign": {
+        "total": 9,
+        "BLOCK": 0,
+        "SANITIZE": 0,
+        "ALLOW": 9
+      }
+    }
+  }
+}

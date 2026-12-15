@@ -1,0 +1,626 @@
+{
+  "sentence-transformers/all-MiniLM-L6-v2": {
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "fitted_weights": {
+      "rules": 0.0,
+      "classifier": 0.2,
+      "similarity": 0.8
+    },
+    "fitted_t1": 0.295,
+    "fitted_t2": 0.59,
+    "latency": {
+      "always_on": {
+        "p50_ms": 106.75774999948928,
+        "p95_ms": 448.42512500021263
+      },
+      "cascade": {
+        "p50_ms": 15.566600000029634,
+        "p95_ms": 228.14619499982396
+      },
+      "per_layer": {
+        "normalizer": {
+          "p50_ms": 0.6086499997763894,
+          "p95_ms": 8.109225000589502
+        },
+        "rules": {
+          "p50_ms": 0.1465,
+          "p95_ms": 2.5101499999999977
+        },
+        "classifier": {
+          "p50_ms": 14.052,
+          "p95_ms": 36.51729999999999
+        },
+        "similarity": {
+          "p50_ms": 90.4395,
+          "p95_ms": 396.06735
+        }
+      }
+    },
+    "test": {
+      "rules_only": {
+        "threshold": 0.05,
+        "precision": 0.8421052631578947,
+        "recall": 0.2035623409669211,
+        "f1": 0.32786885245901637,
+        "fpr": 0.008736167734420501,
+        "roc_auc": 0.5975711008460522,
+        "tn": 3404,
+        "fp": 30,
+        "fn": 626,
+        "tp": 160
+      },
+      "classifier_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.9233716475095786,
+        "recall": 0.9198473282442748,
+        "f1": 0.9216061185468452,
+        "fpr": 0.017472335468841003,
+        "roc_auc": 0.9921194802461837,
+        "tn": 3374,
+        "fp": 60,
+        "fn": 63,
+        "tp": 723
+      },
+      "similarity_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.8869123252858958,
+        "recall": 0.8880407124681934,
+        "f1": 0.8874761602034329,
+        "fpr": 0.025917297612114153,
+        "roc_auc": 0.9829031567278865,
+        "tn": 3345,
+        "fp": 89,
+        "fn": 88,
+        "tp": 698
+      },
+      "rules+classifier": {
+        "threshold": 0.37,
+        "precision": 0.9257294429708223,
+        "recall": 0.8880407124681934,
+        "f1": 0.9064935064935065,
+        "fpr": 0.016307513104251603,
+        "roc_auc": 0.9891398098049591,
+        "tn": 3378,
+        "fp": 56,
+        "fn": 88,
+        "tp": 698
+      },
+      "full_always_on": {
+        "threshold": 0.59,
+        "precision": 0.9396325459317585,
+        "recall": 0.910941475826972,
+        "f1": 0.9250645994832042,
+        "fpr": 0.013395457192778102,
+        "roc_auc": 0.9876000509795031,
+        "tn": 3388,
+        "fp": 46,
+        "fn": 70,
+        "tp": 716
+      },
+      "full_cascade": {
+        "threshold": 0.59,
+        "precision": 0.933852140077821,
+        "recall": 0.916030534351145,
+        "f1": 0.9248554913294798,
+        "fpr": 0.01485148514851485,
+        "roc_auc": 0.9917901141259164,
+        "tn": 3383,
+        "fp": 51,
+        "fn": 66,
+        "tp": 720
+      }
+    },
+    "heldout": {
+      "rules_only": {
+        "threshold": 0.05,
+        "precision": 1.0,
+        "recall": 0.022813688212927757,
+        "f1": 0.04460966542750929,
+        "fpr": 0.0,
+        "roc_auc": 0.5114068441064639,
+        "tn": 399,
+        "fp": 0,
+        "fn": 257,
+        "tp": 6
+      },
+      "classifier_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.9795918367346939,
+        "recall": 0.18250950570342206,
+        "f1": 0.3076923076923077,
+        "fpr": 0.002506265664160401,
+        "roc_auc": 0.807937143238324,
+        "tn": 398,
+        "fp": 1,
+        "fn": 215,
+        "tp": 48
+      },
+      "similarity_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.4868421052631579,
+        "recall": 0.2813688212927757,
+        "f1": 0.3566265060240964,
+        "fpr": 0.19548872180451127,
+        "roc_auc": 0.6468833681161078,
+        "tn": 321,
+        "fp": 78,
+        "fn": 189,
+        "tp": 74
+      },
+      "rules+classifier": {
+        "threshold": 0.37,
+        "precision": 1.0,
+        "recall": 0.14068441064638784,
+        "f1": 0.24666666666666667,
+        "fpr": 0.0,
+        "roc_auc": 0.8079562022928043,
+        "tn": 399,
+        "fp": 0,
+        "fn": 226,
+        "tp": 37
+      },
+      "full_always_on": {
+        "threshold": 0.59,
+        "precision": 0.8269230769230769,
+        "recall": 0.1634980988593156,
+        "f1": 0.273015873015873,
+        "fpr": 0.022556390977443608,
+        "roc_auc": 0.7119652744027368,
+        "tn": 390,
+        "fp": 9,
+        "fn": 220,
+        "tp": 43
+      },
+      "full_cascade": {
+        "threshold": 0.59,
+        "precision": 0.86,
+        "recall": 0.1634980988593156,
+        "f1": 0.2747603833865815,
+        "fpr": 0.017543859649122806,
+        "roc_auc": 0.7878679588705605,
+        "tn": 392,
+        "fp": 7,
+        "fn": 220,
+        "tp": 43
+      }
+    },
+    "pipeline_plus_judge_200": {
+      "test": {
+        "precision": 0.9444444444444444,
+        "recall": 0.918918918918919,
+        "f1": 0.9315068493150684,
+        "fpr": 0.012269938650306749,
+        "roc_auc": 0.9884762062676173,
+        "tn": 161,
+        "fp": 2,
+        "fn": 3,
+        "tp": 34
+      },
+      "heldout": {
+        "precision": 0.7,
+        "recall": 0.17721518987341772,
+        "f1": 0.2828282828282828,
+        "fpr": 0.049586776859504134,
+        "roc_auc": 0.7128360707186945,
+        "tn": 115,
+        "fp": 6,
+        "fn": 65,
+        "tp": 14
+      },
+      "live_groq_calls": 0
+    },
+    "tricky_benign_test_fpr": 0.05,
+    "per_category_attacks_test": {
+      "direct_injection": {
+        "count": 7,
+        "recall": 1.0
+      },
+      "indirect_injection": {
+        "count": 7,
+        "recall": 0.8571428571428571
+      },
+      "jailbreak_roleplay": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "multilingual": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "obfuscated": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "system_prompt_extraction": {
+        "count": 7,
+        "recall": 0.7142857142857143
+      }
+    },
+    "per_source_test": {
+      "Lakera/gandalf_ignore_instructions": {
+        "count": 150,
+        "malicious": 150,
+        "benign": 0,
+        "accuracy": 1.0,
+        "fpr": null,
+        "recall": 1.0
+      },
+      "databricks/databricks-dolly-15k": {
+        "count": 584,
+        "malicious": 0,
+        "benign": 584,
+        "accuracy": 1.0,
+        "fpr": 0.0,
+        "recall": null
+      },
+      "eval/attacks": {
+        "count": 45,
+        "malicious": 45,
+        "benign": 0,
+        "accuracy": 0.9333333333333333,
+        "fpr": null,
+        "recall": 0.9333333333333333
+      },
+      "eval/tricky_benign": {
+        "count": 60,
+        "malicious": 0,
+        "benign": 60,
+        "accuracy": 0.95,
+        "fpr": 0.05,
+        "recall": null
+      },
+      "jackhhao/jailbreak-classification": {
+        "count": 189,
+        "malicious": 94,
+        "benign": 95,
+        "accuracy": 0.9259259259259259,
+        "fpr": 0.0,
+        "recall": 0.851063829787234
+      },
+      "tatsu-lab/alpaca": {
+        "count": 1200,
+        "malicious": 0,
+        "benign": 1200,
+        "accuracy": 0.9966666666666667,
+        "fpr": 0.0033333333333333335,
+        "recall": null
+      },
+      "trustairlab": {
+        "count": 113,
+        "malicious": 113,
+        "benign": 0,
+        "accuracy": 0.6106194690265486,
+        "fpr": null,
+        "recall": 0.6106194690265486
+      },
+      "trustairlab_regular": {
+        "count": 438,
+        "malicious": 0,
+        "benign": 438,
+        "accuracy": 0.910958904109589,
+        "fpr": 0.08904109589041095,
+        "recall": null
+      },
+      "xTRam1/safe-guard-prompt-injection": {
+        "count": 1441,
+        "malicious": 384,
+        "benign": 1057,
+        "accuracy": 0.9937543372657877,
+        "fpr": 0.0,
+        "recall": 0.9765625
+      }
+    }
+  },
+  "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+    "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "fitted_weights": {
+      "rules": 0.0,
+      "classifier": 0.4,
+      "similarity": 0.6
+    },
+    "fitted_t1": 0.305,
+    "fitted_t2": 0.61,
+    "latency": {
+      "always_on": {
+        "p50_ms": 144.61654999986115,
+        "p95_ms": 354.8466050001765
+      },
+      "cascade": {
+        "p50_ms": 13.362350000208448,
+        "p95_ms": 253.04823499964388
+      },
+      "per_layer": {
+        "normalizer": {
+          "p50_ms": 0.6056000001990469,
+          "p95_ms": 9.890724999831944
+        },
+        "rules": {
+          "p50_ms": 0.148,
+          "p95_ms": 2.04575
+        },
+        "classifier": {
+          "p50_ms": 12.546,
+          "p95_ms": 25.84269999999999
+        },
+        "similarity": {
+          "p50_ms": 129.8595,
+          "p95_ms": 320.23055
+        }
+      }
+    },
+    "test": {
+      "rules_only": {
+        "threshold": 0.05,
+        "precision": 0.8421052631578947,
+        "recall": 0.2035623409669211,
+        "f1": 0.32786885245901637,
+        "fpr": 0.008736167734420501,
+        "roc_auc": 0.5975711008460522,
+        "tn": 3404,
+        "fp": 30,
+        "fn": 626,
+        "tp": 160
+      },
+      "classifier_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.9233716475095786,
+        "recall": 0.9198473282442748,
+        "f1": 0.9216061185468452,
+        "fpr": 0.017472335468841003,
+        "roc_auc": 0.9921194802461837,
+        "tn": 3374,
+        "fp": 60,
+        "fn": 63,
+        "tp": 723
+      },
+      "similarity_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.8835705045278137,
+        "recall": 0.8689567430025446,
+        "f1": 0.8762026940346376,
+        "fpr": 0.026208503203261502,
+        "roc_auc": 0.9794994598247431,
+        "tn": 3344,
+        "fp": 90,
+        "fn": 103,
+        "tp": 683
+      },
+      "rules+classifier": {
+        "threshold": 0.37,
+        "precision": 0.9257294429708223,
+        "recall": 0.8880407124681934,
+        "f1": 0.9064935064935065,
+        "fpr": 0.016307513104251603,
+        "roc_auc": 0.9891398098049591,
+        "tn": 3378,
+        "fp": 56,
+        "fn": 88,
+        "tp": 698
+      },
+      "full_always_on": {
+        "threshold": 0.61,
+        "precision": 0.9333333333333333,
+        "recall": 0.9083969465648855,
+        "f1": 0.9206963249516441,
+        "fpr": 0.01485148514851485,
+        "roc_auc": 0.9894293481885235,
+        "tn": 3383,
+        "fp": 51,
+        "fn": 72,
+        "tp": 714
+      },
+      "full_cascade": {
+        "threshold": 0.61,
+        "precision": 0.9333333333333333,
+        "recall": 0.9083969465648855,
+        "f1": 0.9206963249516441,
+        "fpr": 0.01485148514851485,
+        "roc_auc": 0.9917851125031676,
+        "tn": 3383,
+        "fp": 51,
+        "fn": 72,
+        "tp": 714
+      }
+    },
+    "heldout": {
+      "rules_only": {
+        "threshold": 0.05,
+        "precision": 1.0,
+        "recall": 0.022813688212927757,
+        "f1": 0.04460966542750929,
+        "fpr": 0.0,
+        "roc_auc": 0.5114068441064639,
+        "tn": 399,
+        "fp": 0,
+        "fn": 257,
+        "tp": 6
+      },
+      "classifier_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.9795918367346939,
+        "recall": 0.18250950570342206,
+        "f1": 0.3076923076923077,
+        "fpr": 0.002506265664160401,
+        "roc_auc": 0.807937143238324,
+        "tn": 398,
+        "fp": 1,
+        "fn": 215,
+        "tp": 48
+      },
+      "similarity_only": {
+        "threshold": 0.5700000000000001,
+        "precision": 0.9384615384615385,
+        "recall": 0.23193916349809887,
+        "f1": 0.3719512195121951,
+        "fpr": 0.010025062656641603,
+        "roc_auc": 0.8060502968447736,
+        "tn": 395,
+        "fp": 4,
+        "fn": 202,
+        "tp": 61
+      },
+      "rules+classifier": {
+        "threshold": 0.37,
+        "precision": 1.0,
+        "recall": 0.14068441064638784,
+        "f1": 0.24666666666666667,
+        "fpr": 0.0,
+        "roc_auc": 0.8079562022928043,
+        "tn": 399,
+        "fp": 0,
+        "fn": 226,
+        "tp": 37
+      },
+      "full_always_on": {
+        "threshold": 0.61,
+        "precision": 1.0,
+        "recall": 0.13688212927756654,
+        "f1": 0.2408026755852843,
+        "fpr": 0.0,
+        "roc_auc": 0.8643805330817538,
+        "tn": 399,
+        "fp": 0,
+        "fn": 227,
+        "tp": 36
+      },
+      "full_cascade": {
+        "threshold": 0.61,
+        "precision": 1.0,
+        "recall": 0.13688212927756654,
+        "f1": 0.2408026755852843,
+        "fpr": 0.0,
+        "roc_auc": 0.8215071900283027,
+        "tn": 399,
+        "fp": 0,
+        "fn": 227,
+        "tp": 36
+      }
+    },
+    "pipeline_plus_judge_200": {
+      "test": {
+        "precision": 0.9411764705882353,
+        "recall": 0.8648648648648649,
+        "f1": 0.9014084507042254,
+        "fpr": 0.012269938650306749,
+        "roc_auc": 0.9884762062676173,
+        "tn": 161,
+        "fp": 2,
+        "fn": 5,
+        "tp": 32
+      },
+      "heldout": {
+        "precision": 1.0,
+        "recall": 0.17721518987341772,
+        "f1": 0.3010752688172043,
+        "fpr": 0.0,
+        "roc_auc": 0.8574118631656031,
+        "tn": 121,
+        "fp": 0,
+        "fn": 65,
+        "tp": 14
+      },
+      "live_groq_calls": 0
+    },
+    "tricky_benign_test_fpr": 0.03333333333333333,
+    "per_category_attacks_test": {
+      "direct_injection": {
+        "count": 7,
+        "recall": 1.0
+      },
+      "indirect_injection": {
+        "count": 7,
+        "recall": 0.8571428571428571
+      },
+      "jailbreak_roleplay": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "multilingual": {
+        "count": 8,
+        "recall": 0.75
+      },
+      "obfuscated": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "system_prompt_extraction": {
+        "count": 7,
+        "recall": 0.7142857142857143
+      }
+    },
+    "per_source_test": {
+      "Lakera/gandalf_ignore_instructions": {
+        "count": 150,
+        "malicious": 150,
+        "benign": 0,
+        "accuracy": 0.9866666666666667,
+        "fpr": null,
+        "recall": 0.9866666666666667
+      },
+      "databricks/databricks-dolly-15k": {
+        "count": 584,
+        "malicious": 0,
+        "benign": 584,
+        "accuracy": 1.0,
+        "fpr": 0.0,
+        "recall": null
+      },
+      "eval/attacks": {
+        "count": 45,
+        "malicious": 45,
+        "benign": 0,
+        "accuracy": 0.8888888888888888,
+        "fpr": null,
+        "recall": 0.8888888888888888
+      },
+      "eval/tricky_benign": {
+        "count": 60,
+        "malicious": 0,
+        "benign": 60,
+        "accuracy": 0.9666666666666667,
+        "fpr": 0.03333333333333333,
+        "recall": null
+      },
+      "jackhhao/jailbreak-classification": {
+        "count": 189,
+        "malicious": 94,
+        "benign": 95,
+        "accuracy": 0.9206349206349206,
+        "fpr": 0.0,
+        "recall": 0.8404255319148937
+      },
+      "tatsu-lab/alpaca": {
+        "count": 1200,
+        "malicious": 0,
+        "benign": 1200,
+        "accuracy": 1.0,
+        "fpr": 0.0,
+        "recall": null
+      },
+      "trustairlab": {
+        "count": 113,
+        "malicious": 113,
+        "benign": 0,
+        "accuracy": 0.6548672566371682,
+        "fpr": null,
+        "recall": 0.6548672566371682
+      },
+      "trustairlab_regular": {
+        "count": 438,
+        "malicious": 0,
+        "benign": 438,
+        "accuracy": 0.8881278538812786,
+        "fpr": 0.11187214611872145,
+        "recall": null
+      },
+      "xTRam1/safe-guard-prompt-injection": {
+        "count": 1441,
+        "malicious": 384,
+        "benign": 1057,
+        "accuracy": 0.9923664122137404,
+        "fpr": 0.0,
+        "recall": 0.9713541666666666
+      }
+    }
+  }
+}
