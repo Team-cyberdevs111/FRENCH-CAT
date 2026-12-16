@@ -116,3 +116,4 @@ uvicorn app.main:app --reload
 
 See [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for `/health`, `/scan`, and `/chat` schemas.
 
+see [FRENCH_CAT_HANDBOOK](assets/PDF/FRENCH_CAT_Policy_Handbook_Blue.pdf) for our Terms & Conditions and Cookies Policy.
