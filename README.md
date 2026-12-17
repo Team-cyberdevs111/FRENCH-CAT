@@ -268,3 +268,6 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 See [docs/API_CONTRACT.md](backend/docs/API_CONTRACT.md) for `/health`, `/scan`, and `/chat` schemas.
 
 See [French Cat Policy Handbook](assets/FRENCH_CAT_Policy_Handbook_Blue.pdf) for guidance through our Terms and Conditions.
+
+
+....
