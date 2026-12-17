@@ -69,7 +69,7 @@ export const BlackCursor: React.FC = () => {
     <div
       ref={dotRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[9999] h-2.5 w-2.5 rounded-full bg-black transition-[opacity,transform] duration-75 ease-out"
+      className="fc-cursor-dot pointer-events-none fixed top-0 left-0 z-[9999] h-2.5 w-2.5 rounded-full bg-black transition-[opacity,transform] duration-75 ease-out"
       style={{
         opacity: visible ? 1 : 0,
         boxShadow: '0 0 0 1.5px rgba(255, 255, 255, 0.78), 0 2px 6px rgba(0, 0, 0, 0.45)',

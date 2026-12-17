@@ -795,6 +795,7 @@ def reset_workspace(request: Request, db: Session = Depends(get_db)):
 
 @router.post("/contact", status_code=201)
 def submit_contact(body: ContactRequest, request: Request, db: Session = Depends(get_db)):
+    require_user(db, request)
     rate_limit(request, "contact", 5)
     if body.website.strip():
         raise HTTPException(status_code=400, detail="Invalid submission.")

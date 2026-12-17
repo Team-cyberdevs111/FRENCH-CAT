@@ -8,10 +8,11 @@ import type { CreditUsageState } from '../../lib/types';
 import type { RoutePath, ScanResult } from '../../lib/types';
 
 interface PlaygroundSectionProps {
+  onLoginRequired?: () => void;
   onNavigate?: (route: RoutePath, hash?: string) => void;
 }
 
-export const PlaygroundSection: React.FC<PlaygroundSectionProps> = ({ onNavigate }) => {
+export const PlaygroundSection: React.FC<PlaygroundSectionProps> = ({ onNavigate, onLoginRequired }) => {
   const [prompt, setPrompt] = useState(PLAYGROUND_SAMPLES[1].prompt);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [quotaError, setQuotaError] = useState('');
@@ -35,12 +36,14 @@ export const PlaygroundSection: React.FC<PlaygroundSectionProps> = ({ onNavigate
   };
 
   React.useEffect(() => {
+    if (onLoginRequired) return;
     refreshUsage().catch((error) => {
       setBackendError(error instanceof Error ? error.message : 'Usage data could not be loaded.');
     });
-  }, []);
+  }, [onLoginRequired]);
 
   const runScan = async () => {
+    if (onLoginRequired) return onLoginRequired();
     if (!prompt.trim() || scanning) return;
     setQuotaError('');
     setBackendError('');

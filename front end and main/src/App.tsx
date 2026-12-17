@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ThemeProvider, useTheme } from './components/brand/ThemeContext';
 import { CookieBanner } from './components/brand/CookieBanner';
@@ -87,7 +87,22 @@ function resolvePath(): RoutePath {
   return '/';
 }
 
+function requiresLogin(route: RoutePath) {
+  return ['/dashboard', '/news', '/payments'].includes(route);
+}
+
 function AppContent() {
+  const loginDialog = useRef<HTMLDialogElement>(null);
+  const requestLogin = () => loginDialog.current?.showModal();
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    const expire = () => {
+      setUser(null);
+      setSessionExpired(true);
+    };
+    window.addEventListener('session-expired', expire);
+    return () => window.removeEventListener('session-expired', expire);
+  }, []);
   const { isDark } = useTheme();
   const [route, setRoute] = useState<RoutePath>(() => resolvePath());
   const [activeSection, setActiveSection] = useState<string>('home');
@@ -169,10 +184,14 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || route !== '/dashboard' || user) return;
-    window.history.replaceState({}, '', '/login');
-    setRoute('/login');
-  }, [authLoading, route, user]);
+    if (authLoading || user || (!requiresLogin(route) && !sessionExpired)) return;
+    if (requiresLogin(route)) {
+      window.history.replaceState({}, '', '/');
+      setRoute('/');
+    }
+    setSessionExpired(false);
+    requestLogin();
+  }, [authLoading, route, user, sessionExpired]);
 
   useEffect(() => {
     const onPopState = () => setRoute(resolvePath());
@@ -202,10 +221,8 @@ function AppContent() {
   }, [route]);
 
   const navigate = (nextRoute: RoutePath, hash?: string) => {
-    if (nextRoute === '/dashboard' && !user) {
-      window.history.pushState({}, '', '/login');
-      setRoute('/login');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!user && requiresLogin(nextRoute)) {
+      requestLogin();
       return;
     }
 
@@ -415,7 +432,7 @@ function AppContent() {
     }
   };
 
-  if (route === '/dashboard' && authLoading) {
+  if (requiresLogin(route) && authLoading) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-slate-600 dark:text-slate-300">Restoring secure session…</div>;
   }
 
@@ -502,7 +519,7 @@ function AppContent() {
               {dashboardTab === 'analytics' && <AnalyticsView analytics={analytics} />}
               {dashboardTab === 'api-keys' && (
                 <ApiKeysView
-                  apiKeys={apiKeys}
+                  apiKeys={apiKeys.filter((key) => key.status !== 'revoked')}
                   projects={projects}
                   onCreateKey={handleCreateApiKey}
                   onRotateKey={handleRotateApiKey}
@@ -530,6 +547,32 @@ function AppContent() {
 
   return (
     <div className="relative min-h-screen flex flex-col">
+      <dialog
+        ref={loginDialog}
+        aria-labelledby="login-required-title"
+        aria-describedby="login-required-description"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm dark:border-white/10 dark:bg-[#101322] dark:text-white"
+      >
+        <h2 id="login-required-title" className="text-xl font-semibold">Sign in to continue</h2>
+        <p id="login-required-description" className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          Log in or create a free account to send messages to the AI Assistant, run inspections, and access other FRENCH CAT features.
+        </p>
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" className="cursor-pointer rounded-xl px-4 py-2 text-sm" onClick={() => loginDialog.current?.close()}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            onClick={() => {
+              loginDialog.current?.close();
+              navigate('/login');
+            }}
+          >
+            Log in
+          </button>
+        </div>
+      </dialog>
       {/* React Bits PatternWaves Website Background */}
       {route !== '/assistant' && route !== '/news' && (
         <div className="pointer-events-none fixed inset-0 z-0 opacity-45 dark:opacity-55" aria-hidden="true">
@@ -554,7 +597,7 @@ function AppContent() {
         />
 
         <div className="flex-1">
-          {route === '/assistant' ? (
+          {!user && requiresLogin(route) ? null : route === '/assistant' ? (
             <Suspense
               fallback={
                 <div
@@ -566,6 +609,8 @@ function AppContent() {
               }
             >
               <Assistant
+                key={user?.id ?? 'guest'}
+                onLoginRequired={requestLogin}
                 onNavigate={navigate}
                 user={user}
                 projectId={selectedProjectId}
@@ -594,15 +639,15 @@ function AppContent() {
             />
           ) : (
             <main>
-              <HeroSection user={user} onNavigate={navigate} />
+              <HeroSection onLoginRequired={requestLogin} user={user} onNavigate={navigate} />
               <TrustStripSection />
               <FeaturesSection />
               <HowItWorksSection />
               <ThreatsSection />
-              <PlaygroundSection onNavigate={navigate} />
+              <PlaygroundSection onNavigate={navigate} onLoginRequired={user ? undefined : requestLogin} />
               <DeveloperIntegrationSection />
               <PricingSection onNavigate={navigate} user={user} />
-              <ContactSection />
+              <ContactSection onLoginRequired={user ? undefined : requestLogin} />
               <FaqSection />
               <AnimatedFooter onNavigate={navigate} />
             </main>

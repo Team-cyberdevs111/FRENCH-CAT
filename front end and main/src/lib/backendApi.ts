@@ -126,6 +126,29 @@ interface RequestOptions {
   headers?: Record<string, string>;
 }
 
+function validationMessage(issue: unknown): string {
+  if (typeof issue === 'string') return issue.trim();
+  if (!issue || typeof issue !== 'object') return '';
+
+  const { loc, msg, type, ctx } = issue as {
+    loc?: unknown;
+    msg?: unknown;
+    type?: string;
+    ctx?: { min_length?: number; max_length?: number };
+  };
+  if (typeof msg !== 'string') return '';
+  const field = Array.isArray(loc) ? loc[loc.length - 1] : undefined;
+  if (typeof field !== 'string' || ['body', 'query', 'path', 'header'].includes(field)) return msg;
+  const label = field.charAt(0).toUpperCase() + field.slice(1).replace(/_/g, ' ');
+  if (type === 'string_too_short' && ctx?.min_length) {
+    return ctx.min_length === 1 ? `${label} is required.` : `${label} must contain at least ${ctx.min_length} characters.`;
+  }
+  if (type === 'string_too_long' && ctx?.max_length) {
+    return `${label} must contain at most ${ctx.max_length} characters.`;
+  }
+  return `${label}: ${msg}`;
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method, body, signal, timeoutMs = 12000, headers } = options;
   const controller = new AbortController();
@@ -156,14 +179,25 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/')) {
+      window.dispatchEvent(new Event('session-expired'));
+    }
     const text = await response.text();
     let detail = text || response.statusText;
     try {
-      const payload = JSON.parse(text) as { detail?: string; message?: string };
-      detail = payload.detail ?? payload.message ?? detail;
+      const payload = JSON.parse(text);
+      const value = payload?.detail ?? payload?.message ?? payload;
+      const issues = Array.isArray(value) ? value : [value];
+      const message = issues.map(validationMessage).filter(Boolean).join(' ');
+      if (response.status === 422 && typeof value === 'object') {
+        detail = message || 'Please check the submitted fields.';
+      } else {
+        detail = message || response.statusText || 'Request failed';
+      }
     } catch {
       // Keep plain-text API errors readable.
     }
+    if (response.status === 422) throw new Error(detail);
     throw new Error(`Backend request failed (${response.status}): ${detail}`);
   }
   if (response.status === 204) return undefined as T;

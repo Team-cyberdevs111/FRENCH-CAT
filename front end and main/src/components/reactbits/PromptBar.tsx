@@ -65,7 +65,7 @@ export interface PromptBarProps {
   defaultEffort?: string;
   onEffortChange?: (effort: string) => void;
   busy?: boolean;
-  onSend?: (text: string, detail: PromptBarSendDetail) => void;
+  onSend?: (text: string, detail: PromptBarSendDetail) => void | false | Promise<void>;
   onStop?: () => void;
   onAttach?: () => string | string[] | void | Promise<string | string[] | void>;
   onDictate?: () => string | void | Promise<string | void>;
@@ -545,7 +545,8 @@ const PromptBar: React.FC<PromptBarProps> = ({
 
   const send = () => {
     if (!canSend || busy) return;
-    latest.current.onSend?.(draft.trim(), { attachments, model, effort: level });
+    const result = latest.current.onSend?.(draft.trim(), { attachments, model, effort: level });
+    if (result === false) return;
     setDraft('');
     setAttachments([]);
     setDismissed(false);

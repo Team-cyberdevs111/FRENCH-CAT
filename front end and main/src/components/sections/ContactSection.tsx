@@ -5,7 +5,7 @@ import FoldSend from '../reactbits/FoldSend';
 import { useTheme } from '../brand/ThemeContext';
 import { submitContact } from '../../lib/backendApi';
 
-export const ContactSection: React.FC = () => {
+export const ContactSection: React.FC<{ onLoginRequired?: () => void }> = ({ onLoginRequired }) => {
   const { isDark } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -154,7 +154,15 @@ export const ContactSection: React.FC = () => {
             <p className="text-xs font-medium text-emerald-600 dark:text-emerald-300">{sentNotice}</p>
           )}
 
-          <div className="pt-1 flex items-center justify-end">
+          <div
+            className="pt-1 flex items-center justify-end"
+            onClickCapture={(event) => {
+              if (onLoginRequired && (event.target as HTMLElement).closest('button')) {
+                event.stopPropagation();
+                onLoginRequired();
+              }
+            }}
+          >
             <FoldSend
               onSend={handleFoldSend}
               label="Send message"

@@ -65,9 +65,18 @@ html.dark {
 }
 
 @media (pointer: fine) {
-  html.fc-cursor-active,
-  html.fc-cursor-active * {
+  html.fc-cursor-active:not(:has(dialog:modal)),
+  html.fc-cursor-active:not(:has(dialog:modal)) * {
     cursor: none !important;
+  }
+
+  /* Native dialogs sit above the custom cursor in the browser's top layer. */
+  html:has(dialog:modal) .fc-cursor-dot {
+    visibility: hidden;
+  }
+
+  dialog:modal::backdrop {
+    cursor: default;
   }
 }
 

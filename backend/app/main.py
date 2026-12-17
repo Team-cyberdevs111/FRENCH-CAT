@@ -30,7 +30,7 @@ from app.models import (
 from app.layers.output_guard import OutputGuard, generate_canary_token
 from app.openrouter import OpenRouterError, OpenRouterResult, chat_completion
 from app.pipeline import PromptShieldPipeline
-from app.security import authenticate_api_key, get_session_user, has_expired, utc_now
+from app.security import authenticate_api_key, get_session_user, has_expired, require_user, utc_now
 from app.news_api import router as news_router
 from app.schemas import (
     ChatRequest,
@@ -80,8 +80,14 @@ app = FastAPI(
     version=settings.version,
     lifespan=lifespan,
 )
+
+
+def require_news_user(request: Request, db: Session = Depends(get_db)) -> None:
+    require_user(db, request)
+
+
 app.include_router(workspace_router)
-app.include_router(news_router)
+app.include_router(news_router, dependencies=[Depends(require_news_user)])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
@@ -231,8 +237,8 @@ def scan(
     """Scan a user prompt for prompt injection or jailbreak attempts."""
     rate_limit(request, "scan", settings.api_rate_limit_per_minute)
     pipeline = get_pipeline()
-    user = get_session_user(db, request)
     api_key = authenticate_api_key(db, api_key_value, "scan") if api_key_value else None
+    user = None if api_key else require_user(db, request)
     project_id = body.project_id
     if api_key:
         if project_id and project_id != api_key.project_id:
@@ -298,8 +304,8 @@ async def chat(
     t0 = time.perf_counter()
     pipeline = get_pipeline()
     guard = get_output_guard()
-    user = get_session_user(db, request)
     api_key = authenticate_api_key(db, api_key_value, "chat") if api_key_value else None
+    user = None if api_key else require_user(db, request)
     project_id = body.project_id
     if api_key:
         if project_id and project_id != api_key.project_id:
@@ -566,7 +572,7 @@ def _consume_usage(db: Session, user_id: str | None, request: Request, cost: int
 
 @app.get("/usage")
 def usage(request: Request, db: Session = Depends(get_db)):
-    user = get_session_user(db, request)
+    user = require_user(db, request)
     subscription = db.query(Subscription).filter_by(user_id=user.id).first() if user else None
     paid = bool(
         subscription

@@ -41,6 +41,7 @@ import type {
 interface AssistantProps {
   onNavigate: (route: RoutePath, hash?: string) => void;
   user: AuthUser | null;
+  onLoginRequired: () => void;
   projectId: string;
 }
 
@@ -76,7 +77,7 @@ function recentChatHistory(messages: AssistantMessage[]) {
   return history.reverse();
 }
 
-export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectId }) => {
+export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectId, onLoginRequired }) => {
   const { isDark } = useTheme();
   const [sessionId, setSessionId] = useState('');
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -99,6 +100,7 @@ export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectI
   const scrollEndRef = useRef<HTMLDivElement>(null);
 
   const refreshServerState = async () => {
+    if (!user) return;
     const usage = await getUsage();
     setCreditUsage({
       plan: usage.plan,
@@ -106,7 +108,7 @@ export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectI
       dailyLimit: usage.daily_limit ?? Number.MAX_SAFE_INTEGER,
       resetDate: new Date().toISOString().slice(0, 10),
     });
-    if (user) setSavedChats(await getConversations());
+    setSavedChats(await getConversations());
   };
 
   useEffect(() => {
@@ -121,7 +123,15 @@ export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectI
 
   const hasConversation = messages.length > 0;
 
-  const handleSendPrompt = async (rawText: string) => {
+  const handleSendPrompt = (rawText: string) => {
+    if (!user) {
+      onLoginRequired();
+      return false;
+    }
+    return sendPrompt(rawText);
+  };
+
+  const sendPrompt = async (rawText: string) => {
     const clean = rawText.trim();
     if (!clean || busy) return;
 
@@ -167,9 +177,6 @@ export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectI
       const finalMsgs = [...messages, userMsg, botMsg];
       setMessages(finalMsgs);
       await refreshServerState();
-      if (!user) {
-        setCreditAlert('Sign in to save and restore conversations. This chat is available only in the current page.');
-      }
       setOrbState('speaking');
       setCallChipState(scan.verdict === 'MALICIOUS' ? 'error' : 'done');
       setCallChipArg(`${scan.verdict} · ${scan.latencyMs}ms`);
@@ -651,7 +658,7 @@ export const Assistant: React.FC<AssistantProps> = ({ onNavigate, user, projectI
                 defaultEffort={effort}
                 onEffortChange={(val) => setEffort(val)}
                 busy={busy}
-                onSend={(text) => handleSendPrompt(text)}
+                onSend={handleSendPrompt}
                 onDictate={handleDictate}
                 width={640}
                 radius={20}
