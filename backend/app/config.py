@@ -44,6 +44,11 @@ class Settings:
     session_cookie_name: str = os.getenv("SESSION_COOKIE_NAME", "french_cat_session")
     session_ttl_hours: int = int(os.getenv("SESSION_TTL_HOURS", "168"))
     otp_ttl_minutes: int = int(os.getenv("OTP_TTL_MINUTES", "10"))
+    inference_mode: str = os.getenv("INFERENCE_MODE", "local").strip().lower()
+    inference_url: str = os.getenv("INFERENCE_API_URL", "").rstrip("/")
+    inference_secret: str = os.getenv("INFERENCE_API_SECRET", "")
+    email_provider: str = os.getenv("EMAIL_PROVIDER", "smtp").strip().lower()
+    brevo_api_key: str = os.getenv("BREVO_API_KEY", "")
     smtp_host: str = os.getenv("SMTP_HOST", "")
     smtp_port: int = int(os.getenv("SMTP_PORT", "587"))
     smtp_username: str = os.getenv("SMTP_USERNAME", "")
@@ -140,6 +145,15 @@ class Settings:
 
 def validate_runtime_settings(config: Settings) -> None:
     """Reject ambiguous deployment modes and unsafe deployed session secrets."""
+    if config.inference_mode not in {"local", "remote"}:
+        raise RuntimeError("Invalid INFERENCE_MODE")
+    if config.inference_mode == "remote":
+        if not config.inference_url.startswith("https://") or len(config.inference_secret) < 32:
+            raise RuntimeError("Remote inference requires an HTTPS URL and a strong service secret.")
+        if config.environment == "production" and not config.database_url.startswith("postgresql+psycopg://"):
+            raise RuntimeError("Cloud deployment requires persistent PostgreSQL.")
+    if config.email_provider not in {"smtp", "brevo"}:
+        raise RuntimeError("Invalid EMAIL_PROVIDER")
     environment = config.environment.strip().lower()
     if environment not in _VALID_ENVIRONMENTS:
         raise RuntimeError(

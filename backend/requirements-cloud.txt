@@ -1,0 +1,11 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+python-dotenv>=1.0.1
+SQLAlchemy>=2.0.36
+alembic>=1.14.0
+pwdlib[argon2]>=0.2.1
+psycopg[binary]>=3.2.3
+stripe>=11.4.0
+httpx>=0.27.0

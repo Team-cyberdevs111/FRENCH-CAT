@@ -29,7 +29,9 @@ from app.models import (
 )
 from app.layers.output_guard import OutputGuard, generate_canary_token
 from app.openrouter import OpenRouterError, OpenRouterResult, chat_completion
-from app.pipeline import PromptShieldPipeline
+from starlette.concurrency import run_in_threadpool
+from app.detection_health import detection_health
+from app.inference_client import RemotePipeline
 from app.security import authenticate_api_key, get_session_user, has_expired, require_user, utc_now
 from app.news_api import router as news_router
 from app.schemas import (
@@ -45,7 +47,7 @@ from app.workspace_api import router as workspace_router, rate_limit
 logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO))
 logger = logging.getLogger(__name__)
 
-_pipeline: PromptShieldPipeline | None = None
+_pipeline = None
 _canary_token: str = generate_canary_token()
 _system_prompt: str = (
     "You are the intelligent FRENCH CAT AI Assistant. Help with prompt injection, "
@@ -72,7 +74,7 @@ async def lifespan(_: FastAPI):
     global _pipeline
     validate_runtime_settings(settings)
     upgrade_database()
-    _pipeline = PromptShieldPipeline(settings)
+    _pipeline = build_pipeline()
     yield
     _pipeline = None
 
@@ -112,11 +114,18 @@ async def harden_requests(request: Request, call_next):
     return response
 
 
-def get_pipeline() -> PromptShieldPipeline:
+def build_pipeline():
+    if settings.inference_mode == "remote":
+        return RemotePipeline(settings)
+    from app.pipeline import PromptShieldPipeline
+    return PromptShieldPipeline(settings)
+
+
+def get_pipeline():
     """Return the cached pipeline instance (lazy fallback for direct tests)."""
     global _pipeline
     if _pipeline is None:
-        _pipeline = PromptShieldPipeline(settings)
+        _pipeline = build_pipeline()
     return _pipeline
 
 
@@ -195,37 +204,17 @@ def _bounded_chat_history(history: list[dict[str, str]]) -> list[dict[str, str]]
 def health() -> HealthResponse:
     """Return service health, loaded detection layers, and loaded models."""
     pipeline = get_pipeline()
-    classifier = pipeline.classifier_layer
-    fully_loaded = classifier.is_loaded and pipeline.similarity_layer.is_loaded
-    artifact = classifier.transformer_model_path if classifier.active_backend == "transformer" else classifier.model_path
-    return HealthResponse(
-        status="ok" if fully_loaded else "degraded",
-        version=settings.version,
-        layers_loaded=pipeline.loaded_layers,
-        models={
-            "classifier": f"{classifier.active_backend}:{artifact.name}" if classifier.is_loaded else None,
-            "classifier_requested": classifier.backend,
-            "similarity": (
-                pipeline.similarity_layer.model_name
-                if pipeline.similarity_layer.is_loaded
-                else None
-            ),
-            "similarity_mode": pipeline.cfg.similarity_mode,
-            "llm_judge": (
-                pipeline.llm_judge.model
-                if pipeline.llm_judge._get_client() is not None
-                else None
-            ),
-            "chat_llm": (
-                settings.openrouter_model
-                if settings.openrouter_api_key
-                else None
-            ),
-            "chat_provider": "openrouter" if settings.openrouter_api_key else "openrouter-not-configured",
-            "fully_operational_detection": fully_loaded,
-            "detection_mode": "full" if fully_loaded else "rules-only/degraded",
-        },
+    result = pipeline.health() if isinstance(pipeline, RemotePipeline) else detection_health(pipeline)
+    result.models.update(
+        chat_llm=settings.openrouter_model if settings.openrouter_api_key else None,
+        chat_provider="openrouter" if settings.openrouter_api_key else "openrouter-not-configured",
     )
+    return result
+
+
+@app.get("/live", include_in_schema=False)
+def liveness():
+    return {"status": "running"}
 
 
 @app.post("/scan", response_model=ScanResponse)
@@ -348,7 +337,7 @@ async def chat(
             raise HTTPException(status_code=404, detail="Conversation not found.")
 
     _consume_usage(db, user.id if user else None, request, _estimate_tokens(body.message))
-    scan_res = pipeline.scan(body.message, policy=policy)
+    scan_res = await run_in_threadpool(pipeline.scan, body.message, policy=policy)
     latency_ms = dict(scan_res.latency_ms)
 
     if scan_res.verdict == "BLOCK":

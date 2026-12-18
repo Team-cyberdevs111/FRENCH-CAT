@@ -151,7 +151,7 @@ function validationMessage(issue: unknown): string {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method, body, signal, timeoutMs = 12000, headers } = options;
+  const { method, body, signal, timeoutMs = import.meta.env.PROD ? 90000 : 12000, headers } = options;
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
   const abort = () => controller.abort();
@@ -346,7 +346,7 @@ export async function getCyberNews(
   const suffix = params.toString();
   return request<NewsResponse>(`/news${suffix ? `?${suffix}` : ''}`, {
     signal,
-    timeoutMs: 25000,
+    timeoutMs: import.meta.env.PROD ? 90000 : 25000,
   });
 }
 
@@ -369,7 +369,7 @@ export async function sendChatMessage(
       firewall_enabled: true,
     },
     signal: options.signal,
-    timeoutMs: 70000,
+    timeoutMs: import.meta.env.PROD ? 120000 : 70000,
     headers: options.apiKey ? { 'X-API-Key': options.apiKey } : undefined,
   });
   return {

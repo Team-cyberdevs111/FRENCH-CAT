@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 import smtplib
 
+import httpx
 from fastapi import HTTPException, Request, status
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
@@ -167,6 +168,29 @@ def send_notification_email(
     if "\r" in subject or "\n" in subject:
         raise HTTPException(status_code=422, detail="Invalid email subject.")
 
+    if settings.email_provider == "brevo":
+        if not settings.brevo_api_key or not _EMAIL_RE.fullmatch(settings.smtp_from_email):
+            raise HTTPException(status_code=503, detail="Email delivery is not configured.")
+        payload = {
+            "sender": {"email": settings.smtp_from_email, "name": "FRENCH CAT"},
+            "to": [{"email": email.strip()}],
+            "subject": subject,
+            "textContent": text,
+        }
+        if reply_to:
+            payload["replyTo"] = {"email": reply_to.strip()}
+        try:
+            response = httpx.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": settings.brevo_api_key},
+                json=payload,
+                timeout=12,
+            )
+            response.raise_for_status()
+        except httpx.HTTPError:
+            raise HTTPException(status_code=503, detail="Email delivery is temporarily unavailable.") from None
+        return
+
     smtp_host, smtp_port, smtp_username, smtp_password, from_email = _smtp_configuration()
     message = EmailMessage()
     message["Subject"] = subject
@@ -190,7 +214,7 @@ def send_otp_email(email: str, code: str, purpose: str) -> None:
         settings.smtp_username.strip(),
         settings.smtp_password.strip(),
     )
-    if not any(smtp_values):
+    if settings.email_provider == "smtp" and not any(smtp_values):
         if settings.environment.lower() != "development":
             raise HTTPException(
                 status_code=503,
