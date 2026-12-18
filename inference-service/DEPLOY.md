@@ -22,7 +22,7 @@ The Brevo HTTPS adapter needs a verified `SMTP_FROM_EMAIL` and `BREVO_API_KEY`. 
 
 ## Frontend
 
-Import the deployment branch into Vercel with root `front end and main`. Set `BACKEND_ORIGIN` to the exact HTTPS Render origin and `VITE_API_BASE_URL=/api`. Redeploy after changing these variables.
+Import the deployment branch into Vercel with root `front end and main`. Track `deploy/free-cloud` for production. The frontend uses `/api` by default. Both API and OAuth rewrites in `front end and main/vercel.json` point to `https://french-cat-api.onrender.com`. For a different backend, update both destinations to your own HTTPS Render origin before deploying.
 
 Use the stable Vercel origin for Render's `OAUTH_FRONTEND_URL` and `ALLOWED_ORIGINS`. Register that origin plus the callback path `/auth/oauth/google/callback` in the Google OAuth client and use the identical full callback URL for `GOOGLE_OAUTH_REDIRECT_URI`. Keep the OAuth client secret on Render.
 
