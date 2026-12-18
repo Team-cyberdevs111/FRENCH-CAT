@@ -458,7 +458,7 @@ def main() -> None:
     heldout_loader = DataLoader(heldout_ds, batch_size=args.eval_batch_size, shuffle=False, collate_fn=collate_fn)
 
     # 4. Model, Optimizer, Scheduler
-    model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
+    model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2, dtype=torch.float32)
     model.to(device)
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)

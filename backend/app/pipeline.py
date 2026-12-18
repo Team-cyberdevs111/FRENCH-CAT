@@ -211,6 +211,7 @@ class PromptShieldPipeline:
             risk_score=risk_score,
             layer_scores=layer_scores,
             layer_triggered=layer_triggered,
+            classifier_backend=self.classifier_layer.active_backend if clf_res is not None else None,
             reason=reason,
             normalized_prompt=normalized_prompt,
             latency_ms=latency_ms,

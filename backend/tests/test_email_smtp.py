@@ -237,6 +237,7 @@ def test_password_reset_sends_change_notification_after_commit(monkeypatch):
 
 
 def test_contact_form_sends_configured_notification(monkeypatch):
+    monkeypatch.setattr(workspace_api, "require_user", Mock())
     database = Mock()
     database.add.side_effect = lambda submission: setattr(submission, "id", "contact-1")
     notification = Mock()

@@ -8,9 +8,10 @@ alembic>=1.14.0
 pwdlib[argon2]>=0.2.1
 psycopg[binary]>=3.2.3
 stripe>=11.4.0
-scikit-learn>=1.5.0
+# Match the serialized fallback classifier in models/baseline.joblib.
+scikit-learn==1.9.1
 torch>=2.4.0
-transformers>=4.44.0
+transformers>=5.27.1,<6
 datasets>=2.21.0
 sentence-transformers>=3.1.0
 faiss-cpu>=1.8.0

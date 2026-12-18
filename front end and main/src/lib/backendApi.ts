@@ -13,6 +13,7 @@ import type {
 } from './types';
 
 interface BackendScanResponse {
+  classifier_backend?: 'transformer' | 'tfidf' | null;
   verdict: 'ALLOW' | 'SANITIZE' | 'BLOCK';
   risk_score: number;
   layer_scores: Record<string, number>;
@@ -226,7 +227,9 @@ function toScanResult(data: BackendScanResponse, originalPrompt: string): ScanRe
   const names: Record<string, string> = {
     normalizer: 'Input Normalizer',
     rules: 'Rule Engine',
-    classifier: 'Intent Classifier',
+    classifier: data.classifier_backend
+      ? `Intent Classifier (${data.classifier_backend === 'transformer' ? 'Transformer' : 'TF-IDF'})`
+      : 'Intent Classifier',
     similarity: 'Vector Similarity',
     llm_judge: 'Policy & Judge Escalation',
     output_guard: 'Output Guard',

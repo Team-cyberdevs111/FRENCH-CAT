@@ -113,6 +113,20 @@ def test_chat_output_guard_redacts_provider_response(signed_in):
     assert _canary_token not in data["reply"]
 
 
+def test_chat_redacts_protected_terms(signed_in):
+    from app.layers.output_guard import OutputGuard, SAFE_REDACTION_MESSAGE
+
+    guard = OutputGuard("Test assistant", "test-canary", protected_terms=["PRIVATE-EXAMPLE"])
+    result = OpenRouterResult("Code: private-example", "test", None, None, None, 200, 2.0)
+    with patch("app.main.get_output_guard", return_value=guard), patch(
+        "app.main.chat_completion", new_callable=AsyncMock, return_value=result
+    ):
+        response = signed_in.post("/chat", json={"message": "How do I reset my password?"})
+    assert response.status_code == 200
+    assert response.json()["output_guard"]["leaked"] is True
+    assert response.json()["reply"] == SAFE_REDACTION_MESSAGE
+
+
 def test_chat_sends_conversation_history(signed_in):
     result = OpenRouterResult("Conversation-aware reply.", "openai/gpt-4o", None, None, None, 200, 2.0)
     with patch("app.main.chat_completion", new_callable=AsyncMock, return_value=result) as mock_provider:

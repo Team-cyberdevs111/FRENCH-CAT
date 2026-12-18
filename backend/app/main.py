@@ -61,7 +61,9 @@ _system_prompt: str = (
     "Use clear, useful answers and format code and Markdown when helpful. "
     f"Private output-guard token: {_canary_token}."
 )
-_output_guard: OutputGuard = OutputGuard(_system_prompt, _canary_token)
+_output_guard: OutputGuard = OutputGuard(
+    _system_prompt, _canary_token, protected_terms=list(settings.protected_terms)
+)
 
 
 @asynccontextmanager
@@ -193,17 +195,16 @@ def _bounded_chat_history(history: list[dict[str, str]]) -> list[dict[str, str]]
 def health() -> HealthResponse:
     """Return service health, loaded detection layers, and loaded models."""
     pipeline = get_pipeline()
-    fully_loaded = pipeline.classifier_layer.is_loaded and pipeline.similarity_layer.is_loaded
+    classifier = pipeline.classifier_layer
+    fully_loaded = classifier.is_loaded and pipeline.similarity_layer.is_loaded
+    artifact = classifier.transformer_model_path if classifier.active_backend == "transformer" else classifier.model_path
     return HealthResponse(
         status="ok" if fully_loaded else "degraded",
         version=settings.version,
         layers_loaded=pipeline.loaded_layers,
         models={
-            "classifier": (
-                f"{pipeline.classifier_layer.backend}:{pipeline.classifier_layer.model_path.name}"
-                if pipeline.classifier_layer.is_loaded
-                else None
-            ),
+            "classifier": f"{classifier.active_backend}:{artifact.name}" if classifier.is_loaded else None,
+            "classifier_requested": classifier.backend,
             "similarity": (
                 pipeline.similarity_layer.model_name
                 if pipeline.similarity_layer.is_loaded
@@ -493,6 +494,7 @@ async def chat(
         risk_score=scan_res.risk_score,
         layer_scores=scan_res.layer_scores,
         layer_triggered=scan_res.layer_triggered,
+        classifier_backend=scan_res.classifier_backend,
         reason=scan_res.reason,
         latency_ms=latency_ms,
         output_guard=guard_info,

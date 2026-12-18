@@ -33,6 +33,7 @@ class ScanResponse(BaseModel):
     risk_score: float = Field(ge=0.0, le=1.0)
     layer_scores: dict[str, float]
     layer_triggered: str
+    classifier_backend: str | None = None
     reason: str
     normalized_prompt: str
     latency_ms: dict[str, float]
@@ -80,6 +81,7 @@ class ChatResponse(BaseModel):
     risk_score: float = Field(ge=0.0, le=1.0)
     layer_scores: dict[str, float]
     layer_triggered: str
+    classifier_backend: str | None = None
     reason: str
     latency_ms: dict[str, float]
     output_guard: dict[str, Any]

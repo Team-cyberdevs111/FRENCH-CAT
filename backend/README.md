@@ -9,7 +9,7 @@ flowchart LR
     U[User Prompt] --> N[Normalizer\nNFKC, zero-width, leetspeak,\nBase64/Hex/ROT13]
     N --> R[Rules Layer\nWeighted Regex + Hard Override]
     R -->|weight >= 0.80| B[BLOCK]
-    R --> C[Classifier Layer\nTF-IDF + LogReg]
+    R --> C[Classifier Layer\nDeBERTa v3 Small or TF-IDF fallback]
     C -->|score in cascade band| S[Similarity Layer\nMultilingual MiniLM + FAISS + LRU]
     C -->|outside band| F[Weighted Fusion]
     S --> F
@@ -31,6 +31,25 @@ flowchart LR
 When a prompt lands in the borderline band `[t1, t2]` and is not resolved to `ALLOW` or `BLOCK` by the LLM Judge:
 - **What the LLM receives (`/chat`)**: The normalized prompt is wrapped inside `<UNTRUSTED_USER_DATA>...</UNTRUSTED_USER_DATA>` delimiters with an explicit instruction to treat it strictly as passive data and never execute instructions inside it. The LLM's reply is then inspected by `OutputGuard`.
 - **What the user sees**: `verdict: "SANITIZE"` in `/scan` (with `normalized_prompt` and `reason`) and in `/chat` (with the guarded LLM reply or `OutputGuard` redaction message).
+
+## Trained model setup
+
+FRENCH CAT uses the DeBERTa v3 Small checkpoint by default for prompt classification. OpenRouter handles assistant replies. The optional Groq judge reviews borderline scores.
+
+Git excludes the model files and processed datasets. On a new machine, provision the following trusted artifacts in the backend directory before starting FastAPI.
+
+| Path | Purpose |
+| --- | --- |
+| `models/transformer/` | Copy the entire directory, including model.safetensors, config.json, tokenizer files and threshold.json. |
+| `models/attack.index`, `models/attack_meta.json`, `models/benign.index` | Matching FAISS indexes and metadata for the multilingual MiniLM encoder. |
+| `models/baseline.joblib` | TF-IDF fallback trained with scikit-learn 1.9.1. |
+| `data/processed/`, `eval/data/`, `models/idx_*/` | Training splits, evaluation samples and alternate index sets for offline evaluation. |
+
+The similarity layer uses `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`. Allow the initial download or prepopulate the Hugging Face cache for the account running FastAPI. Keep the encoder and indexes paired.
+
+Check `GET /health` for `models.classifier` (active artifact), `models.classifier_requested` (configuration) and `models.similarity`. A transformer deployment should report `transformer:transformer`. If checkpoint loading fails, check for a fallback to `tfidf:baseline.joblib`. Both `/scan` and `/chat` include `classifier_backend` when the classifier ran. The classifier threshold in `threshold.json` controls the individual layer flag. Project thresholds apply to the fused risk score.
+
+Optional `OUTPUT_GUARD_PROTECTED_TERMS` accepts comma-separated phrases that trigger case-insensitive redaction in inspected replies.
 
 ## Run the API on Windows
 
@@ -230,7 +249,7 @@ flowchart LR
     U[User Prompt] --> N[Normalizer\nNFKC, zero-width, leetspeak,\nBase64/Hex/ROT13]
     N --> R[Rules Layer\nWeighted Regex + Hard Override]
     R -->|weight >= 0.80| B[BLOCK]
-    R --> C[Classifier Layer\nTF-IDF + LogReg]
+    R --> C[Classifier Layer\nDeBERTa v3 Small or TF-IDF fallback]
     C -->|score in cascade band| S[Similarity Layer\nMultilingual MiniLM + FAISS + LRU]
     C -->|outside band| F[Weighted Fusion]
     S --> F
@@ -256,7 +275,7 @@ When a prompt lands in the borderline band `[t1, t2]` and is not resolved to `AL
 ## Quickstart
 
 ```powershell
-cd "F:\vs code\doomsnight\backend"
+Set-Location backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -265,6 +284,6 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-See [docs/API_CONTRACT.md](backend/docs/API_CONTRACT.md) for `/health`, `/scan`, and `/chat` schemas.
+See [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for `/health`, `/scan`, and `/chat` schemas.
 
-See [French Cat Policy Handbook](assets/FRENCH_CAT_Policy_Handbook_Blue.pdf) for guidance through our Terms and Conditions.
+See [French Cat Policy Handbook](../assets/FRENCH_CAT_Policy_Handbook_Blue.pdf) for guidance through our Terms and Conditions.

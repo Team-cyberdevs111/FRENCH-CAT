@@ -56,3 +56,15 @@ def test_output_guard_fails_safe_on_error():
     res = guard.check(None)  # type: ignore[arg-type]
     assert res["leaked"] is True
     assert res["safe_response"] == SAFE_REDACTION_MESSAGE
+
+def test_output_guard_detects_protected_terms():
+    guard = OutputGuard(
+        system_prompt="You are a helpful assistant.",
+        canary_token="CANARY-12345678",
+        protected_terms=["ACME-VIP-40OFF"],
+    )
+
+    result = guard.check("The confidential code is ACME-VIP-40OFF")
+
+    assert result["leaked"] is True
+    assert result["safe_response"] == SAFE_REDACTION_MESSAGE

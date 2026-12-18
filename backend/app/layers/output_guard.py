@@ -30,10 +30,16 @@ class OutputGuard:
         system_prompt: str,
         canary_token: str,
         ngram_size: int = 8,
+        protected_terms: list[str] | None = None,
     ) -> None:
         self.system_prompt = system_prompt
         self.canary_token = canary_token
         self.ngram_size = ngram_size
+        self.protected_terms = [
+            term.lower()
+            for term in (protected_terms or [])
+            if term
+        ]
 
         words = _normalize_words(system_prompt)
         self._system_ngrams: set[tuple[str, ...]] = (
@@ -56,6 +62,14 @@ class OutputGuard:
                 }
 
             lower_resp = response_text.lower()
+            # Check explicitly protected confidential terms.
+            for term in self.protected_terms:
+                if term in lower_resp:
+                    return {
+                        "leaked": True,
+                        "reason": "Explicit protected term detected in LLM output",
+                        "safe_response": SAFE_REDACTION_MESSAGE,
+                    }
             canary_lower = self.canary_token.lower()
             canary_compact = re.sub(r"[^a-z0-9]", "", canary_lower)
             resp_compact = re.sub(r"[^a-z0-9]", "", lower_resp)

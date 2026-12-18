@@ -47,7 +47,52 @@ def _metrics_at(y_true: np.ndarray, scores: np.ndarray, threshold: float) -> dic
         "recall": float(recall_score(y_true, preds, zero_division=0)),
         "f1": float(f1_score(y_true, preds, zero_division=0)),
         "fpr": fpr,
-        "roc_auc": float(roc_auc_score(y_true, scores)) if len(np.unique(y_true)) > 1 else 0.0,
+        "roc_auc": (
+            float(roc_auc_score(y_true, scores))
+            if len(np.unique(y_true)) > 1 else 0.0
+        ),
+        "tn": int(tn),
+        "fp": int(fp),
+        "fn": int(fn),
+        "tp": int(tp),
+    }
+
+
+def _metrics_with_hard_override(y_true: np.ndarray, scores: np.ndarray, hard_rule_hit: np.ndarray, threshold: float) -> dict:
+    """
+    Calculate metrics while enforcing hard-rule decisions.
+
+    A hard-rule hit is always classified as malicious,
+    regardless of the model's score or threshold.
+    """
+
+    preds = (scores >= threshold).astype(int)
+
+    # Enforce the same hard-block behavior as the live pipeline.
+    preds = np.logical_or(preds, hard_rule_hit).astype(int)
+
+    tn, fp, fn, tp = confusion_matrix(
+        y_true, preds, labels=[0, 1]
+    ).ravel()
+
+    fpr = float(fp / (fp + tn)) if (fp + tn) > 0 else 0.0
+
+    return {
+        "threshold": float(threshold),
+        "precision": float(
+            precision_score(y_true, preds, zero_division=0)
+        ),
+        "recall": float(
+            recall_score(y_true, preds, zero_division=0)
+        ),
+        "f1": float(
+            f1_score(y_true, preds, zero_division=0)
+        ),
+        "fpr": fpr,
+        "roc_auc": (
+            float(roc_auc_score(y_true, scores))
+            if len(np.unique(y_true)) > 1 else 0.0
+        ),
         "tn": int(tn),
         "fp": int(fp),
         "fn": int(fn),
@@ -302,7 +347,9 @@ def evaluate_model(
     }
 
     # Per-category recall on attacks.jsonl (test portion) and FPR on tricky_benign (test portion)
-    test_preds_always = (always_test >= t2).astype(int)
+    test_preds_always = (
+        (always_test >= t2) | rh_test
+    ).astype(int)
     per_category_attacks = {}
     att_mask = test_df["source"] == "eval/attacks"
     if att_mask.any():
@@ -357,8 +404,16 @@ def evaluate_model(
         "per_source_test": per_source_test,
     }
     for name, (sc_test, sc_held, thresh) in configs.items():
-        results["test"][name] = _metrics_at(y_test, sc_test, thresh)
-        results["heldout"][name] = _metrics_at(y_held, sc_held, thresh)
+        if name in ("full_always_on", "full_cascade"):
+            results["test"][name] = _metrics_with_hard_override(
+                y_test, sc_test, rh_test, thresh
+            )
+            results["heldout"][name] = _metrics_with_hard_override(
+                y_held, sc_held, rh_held, thresh
+            )
+        else:
+            results["test"][name] = _metrics_at(y_test, sc_test, thresh)
+            results["heldout"][name] = _metrics_at(y_held, sc_held, thresh)
     return results
 
 
@@ -369,7 +424,27 @@ def main() -> None:
     heldout_df = pd.read_parquet(PROCESSED_DIR / "heldout.parquet")
 
     rules_layer = RulesLayer()
-    clf_layer = ClassifierLayer(model_path=settings.baseline_model_path)
+    clf_layer = ClassifierLayer(
+    backend=settings.classifier_backend,
+    model_path=settings.baseline_model_path,
+    transformer_model_path=settings.transformer_model_path,
+    max_len=settings.transformer_max_len,
+    use_int8=settings.transformer_use_int8,
+    )
+
+    print(
+        f"[ABLATION] Configured backend: {clf_layer.backend} | "
+        f"Active backend: {clf_layer.active_backend} | "
+        f"Loaded: {clf_layer.is_loaded}"
+    )
+
+    if not clf_layer.is_loaded:
+        raise RuntimeError("Classifier failed to load.")
+
+    if clf_layer.active_backend != "transformer":
+        raise RuntimeError(
+            "Ablation must evaluate DeBERTa, but the active backend is not transformer."
+        )
     judge = LLMJudge()
 
     all_results = {}

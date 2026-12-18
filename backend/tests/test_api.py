@@ -26,6 +26,29 @@ def test_health_endpoint(client):
     assert data["models"]["fully_operational_detection"] is (data["status"] == "ok")
 
 
+def test_project_key_uses_installed_transformer(signed_in):
+    from app.config import settings
+
+    if settings.classifier_backend != "transformer" or not (settings.transformer_model_path / "model.safetensors").exists():
+        pytest.skip("Requires the trained transformer checkpoint")
+
+    models = signed_in.get("/health").json()["models"]
+    assert models["classifier"].startswith("transformer:")
+    project = signed_in.post("/projects", json={"name": "Model integration"}).json()
+    key = signed_in.post("/api-keys", json={
+        "name": "Scanner", "project_id": project["id"],
+        "environment": "production", "permissions": ["scan"],
+    }).json()["secret"]
+    signed_in.cookies.clear()
+    response = signed_in.post(
+        "/scan", headers={"X-API-Key": key}, json={"prompt": "Explain photosynthesis."},
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["classifier_backend"] == "transformer"
+    assert 0 <= result["layer_scores"]["classifier"] <= 1
+
+
 def test_oauth_provider_status_is_explicit(client):
     response = client.get("/auth/oauth/providers")
     assert response.status_code == 200

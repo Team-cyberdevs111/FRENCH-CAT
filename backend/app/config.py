@@ -21,9 +21,14 @@ _SESSION_SECRET_PLACEHOLDERS = frozenset(
 class LayerWeights:
     """Weights used to fuse scores across detection layers."""
 
-    rules: float = float(os.getenv("WEIGHT_RULES", "0.20"))
+    rules: float = float(os.getenv("WEIGHT_RULES", "0.0"))
     classifier: float = float(os.getenv("WEIGHT_CLASSIFIER", "0.40"))
-    similarity: float = float(os.getenv("WEIGHT_SIMILARITY", "0.40"))
+    similarity: float = float(os.getenv("WEIGHT_SIMILARITY", "0.60"))
+
+    def __post_init__(self) -> None:
+        values = (self.rules, self.classifier, self.similarity)
+        if not all(0 <= weight <= 1 for weight in values) or not any(values):
+            raise ValueError("Layer weights must be in [0, 1] with at least one positive weight.")
 
 
 @dataclass(frozen=True)
@@ -84,7 +89,7 @@ class Settings:
     openrouter_temperature: float = float(os.getenv("OPENROUTER_TEMPERATURE", "0.2"))
     openrouter_max_output_tokens: int = int(os.getenv("OPENROUTER_MAX_OUTPUT_TOKENS", "2048"))
 
-    classifier_backend: str = os.getenv("CLASSIFIER_BACKEND", "tfidf")
+    classifier_backend: str = os.getenv("CLASSIFIER_BACKEND", "transformer").strip().lower()
     transformer_max_len: int = int(os.getenv("TRANSFORMER_MAX_LEN", "256"))
     transformer_use_int8: bool = os.getenv("TRANSFORMER_USE_INT8", "false").lower() in (
         "1",
@@ -116,6 +121,16 @@ class Settings:
     attack_index_path: Path = BASE_DIR / os.getenv("MODELS_DIR", "models") / "attack.index"
     attack_meta_path: Path = BASE_DIR / os.getenv("MODELS_DIR", "models") / "attack_meta.json"
     benign_index_path: Path = BASE_DIR / os.getenv("MODELS_DIR", "models") / "benign.index"
+
+    protected_terms: tuple[str, ...] = tuple(
+        term.strip() for term in os.getenv("OUTPUT_GUARD_PROTECTED_TERMS", "").split(",") if term.strip()
+    )
+
+    def __post_init__(self) -> None:
+        if self.classifier_backend not in {"tfidf", "transformer"}:
+            raise ValueError("CLASSIFIER_BACKEND must be tfidf or transformer.")
+        if not 0 <= self.t1 < self.t2 <= 1:
+            raise ValueError("Expected 0 <= T1_THRESHOLD < T2_THRESHOLD <= 1.")
 
     @property
     def borderline_band(self) -> tuple[float, float]:
